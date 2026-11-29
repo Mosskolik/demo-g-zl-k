@@ -26,7 +26,7 @@ def kutular(f):
             p = ln.strip().split(';')
             if len(p) < 5: continue
             x1, y1, x2, y2 = float(p[0]) * W, float(p[1]) * H, float(p[2]) * W, float(p[3]) * H
-            k = int(p[4]); out.append((x1, y1, x2, y2, {i + 1 for i in range(6) if k >> i & 1}))
+            k = int(p[4]); out.append((x1, y1, x2, y2, None if k < 0 else {i + 1 for i in range(6) if k >> i & 1}))  # -1 = deseni belirsiz hücre
     elif os.path.exists(b + '.json'):
         j = json.load(open(b + '.json'))
         for s in j.get('shapes', []):

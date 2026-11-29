@@ -32,14 +32,17 @@ def gercek_etiket(f):
     """Gerçek fotoğraf (Angelina .labeled.csv / BrailleLens LabelMe .json): hücre kutularından nokta ve hücre etiketleri.
     Dönüş: dots, cells (x, y, kod), r, gap, tam_etiketli (Angelina: sayfadaki her hücre etiketli; BrailleLens: değil)."""
     from degerlendir import kutular, nokta_yeri
-    bx = kutular(f)
+    tum = kutular(f)
+    bx = [b for b in tum if b[4] is not None]
+    belirsiz = [b for b in tum if b[4] is None]  # deseni bilinmeyen hücreler: çevreleri kayıptan çıkarılır
     dots, cells = [], []
     for x1, y1, x2, y2, ns in bx:
         cells.append(((x1 + x2) / 2, (y1 + y2) / 2, sum(1 << (n - 1) for n in ns)))
         dots += [nokta_yeri(x1, y1, x2, y2, n) for n in ns]
     gap = float(np.median([(b[2] - b[0]) / 2 for b in bx])) if bx else 6.0
-    tam = os.path.splitext(f)[0].endswith('.labeled')
-    return np.array(dots, np.float32).reshape(-1, 2), np.array(cells, np.float32).reshape(-1, 3), 0.3 * gap, gap, tam, bx
+    ad = os.path.basename(f)
+    tam = os.path.splitext(f)[0].endswith('.labeled') and not ad.startswith('kismi__')
+    return np.array(dots, np.float32).reshape(-1, 2), np.array(cells, np.float32).reshape(-1, 3), 0.3 * gap, gap, tam, bx, belirsiz
 
 
 class Veri(Dataset):
@@ -64,12 +67,15 @@ class Veri(Dataset):
             r = float(j.get('dot_r', 4)); gap = float(j.get('dot_gap', r * 3))
             sc = random.uniform(0.75, 1.3)
         else:  # gerçek fotoğraf
-            dots, cells, r, gap, tam, bx = gercek_etiket(f)
+            dots, cells, r, gap, tam, bx, belirsiz = gercek_etiket(f)
             if not tam:  # her hücre etiketli değil: sadece etiketli kutuların çevresinden öğren
                 gecerli[:] = 0
                 for x1, y1, x2, y2, _ in bx:
                     dw, dh = (x2 - x1), 0.35 * (y2 - y1)
                     gecerli[max(0, int(y1 - dh)):int(y2 + dh) + 1, max(0, int(x1 - dw)):int(x2 + dw) + 1] = 1
+            for x1, y1, x2, y2, _ in belirsiz:  # deseni belirsiz hücre: ne "hücre var" ne "yok" öğret
+                dw, dh = 0.25 * (x2 - x1), 0.15 * (y2 - y1)
+                gecerli[max(0, int(y1 - dh)):int(y2 + dh) + 1, max(0, int(x1 - dw)):int(x2 + dw) + 1] = 0
             sc = random.uniform(7, 16) / max(gap, 1e-3)  # nokta aralığını eğitimdeki aralığa getir
         S = self.S
         if self.egitim:
