@@ -18,6 +18,7 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.view.accessibility.AccessibilityManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
@@ -85,6 +86,10 @@ public class MainActivity extends Activity {
     // Uygulama arka plandayken konuşma/dinleme yapılmaz
     boolean paused = false;
 
+    // Ekran okuyucu (TalkBack) durumu
+    AccessibilityManager erisilebilirlik;
+    AccessibilityManager.TouchExplorationStateChangeListener ekranOkuyucuDinleyici;
+
     // İnternet yoksa
     int offlineCount = 0;
     final Runnable retryRunnable = this::retryLoad;
@@ -127,6 +132,13 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new Chrome());
 
         initTts(null);
+
+        // Ekran okuyucu (TalkBack) açılıp kapanınca sayfaya haber ver: uygulama kendi sesini kapatıp açsın, iki ses üst üste konuşmasın
+        erisilebilirlik = (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
+        if (erisilebilirlik != null) {
+            ekranOkuyucuDinleyici = enabled -> emit(obj("t", "sr", "on", enabled ? "1" : "0"));
+            erisilebilirlik.addTouchExplorationStateChangeListener(ekranOkuyucuDinleyici);
+        }
 
         // Kamera ve mikrofon iznini baştan iste; cevap gelince sayfayı aç
         List<String> need = new ArrayList<>();
@@ -361,6 +373,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void vibrate(String json) { main.post(() -> vibrateNow(json)); }
         @JavascriptInterface public void retry() { main.post(MainActivity.this::retryLoad); }
         @JavascriptInterface public String appVersion() { return BuildConfigVersion.NAME; }
+        /** TalkBack gibi bir ekran okuyucu (dokunarak keşfetme) açık mı? */
+        @JavascriptInterface public boolean screenReaderOn() {
+            return erisilebilirlik != null && erisilebilirlik.isEnabled() && erisilebilirlik.isTouchExplorationEnabled();
+        }
     }
 
     // Titreşim: sayfadan gelen desen (ör. 80 ya da [40,60,40]) → telefonun titreşim motoru
@@ -515,6 +531,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         main.removeCallbacksAndMessages(null);
+        if (erisilebilirlik != null && ekranOkuyucuDinleyici != null) erisilebilirlik.removeTouchExplorationStateChangeListener(ekranOkuyucuDinleyici);
         if (tts != null) { tts.shutdown(); tts = null; }
         if (recognizer != null) { recognizer.destroy(); recognizer = null; }
         if (web != null) { web.destroy(); web = null; }

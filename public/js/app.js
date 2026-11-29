@@ -60,25 +60,26 @@ speaker.rate = Number(settings.rate);
 speaker.muted = settings.srMode;
 
 function loadSettings() {
-  const def = { rate: 1.0, autoListen: true, srMode: false, explain: true }; // sürekli dinleme her cihazda varsayılan
+  const def = { rate: 1.0, autoListen: true, srMode: false, srAuto: false, explain: true }; // sürekli dinleme her cihazda varsayılan
   try { return { ...def, ...JSON.parse(localStorage.getItem('ayarlar') || '{}') }; } catch { return def; }
 }
 function saveSettings() {
   try {
     localStorage.setItem('ayarlar', JSON.stringify({
-      rate: speaker.rate, autoListen: el.autoListen.checked, srMode: el.srMode.checked, explain: settings.explain !== false,
+      rate: speaker.rate, autoListen: el.autoListen.checked, srMode: el.srMode.checked, srAuto: !!settings.srAuto, explain: settings.explain !== false,
     }));
   } catch { /* gizli sekmede kaydedilemeyebilir, sorun değil */ }
 }
 
 // ---------- Konuşma ve ekran yardımcıları ----------
+let srBildirim = ''; // ekran okuyucuya bir sonraki cevapla birlikte okutulacak bildirim
 function setStatus(text) { el.status.textContent = text; }
 
 /** Asistanın asıl cevabı: ekrana büyük yazar, sesli okur, gerekirse dinlemeye geçer */
 // (Sürekli dinleme açıksa, okuma bitince mikrofon kendiliğinden açılır — bkz. listenLoop)
 async function reply(text) {
   el.reply.textContent = text;
-  if (speaker.muted) el.srLive.textContent = text; // ekran okuyucu okusun
+  if (speaker.muted) { el.srLive.textContent = (srBildirim ? srBildirim + ' ' : '') + text; srBildirim = ''; } // ekran okuyucu okusun
   await speaker.say(text);
   listenLoop();
 }
@@ -867,7 +868,8 @@ el.form.addEventListener('submit', (e) => {
 el.rate.addEventListener('input', () => setRate(Number(el.rate.value)));
 el.rate.addEventListener('change', () => speaker.say('Okuma hızı bu şekilde.', { remember: false }));
 el.autoListen.addEventListener('change', () => { saveSettings(); if (el.autoListen.checked) listenLoop(); else listener.stop(); });
-el.srMode.addEventListener('change', () => {
+el.srMode.addEventListener('change', (e) => {
+  if (e.isTrusted) settings.srAuto = false; // kullanıcı elle değiştirdiyse otomatik algılama artık geri çevirmesin
   speaker.muted = el.srMode.checked;
   if (speaker.muted) { speaker.stop(); listener.stop(); }
   saveSettings();
@@ -880,6 +882,27 @@ window.addEventListener('online', () => notice('İnternet bağlantısı geri gel
 
 // Uygulama kodu sorunsuz yüklendi (index.html'deki açılma koruması bunu kontrol eder)
 window.__appReady = true;
+
+// Ekran okuyucu (TalkBack) algılama — Android uygulamasında.
+// Açıksa uygulama kendi sesini kapatır, okumaları ekran okuyucu yapar (iki ses üst üste konuşmasın).
+function ekranOkuyucuyaUy(acik) {
+  if (acik && !el.srMode.checked) {
+    settings.srAuto = true;
+    el.srMode.checked = true; el.srMode.dispatchEvent(new Event('change'));
+    // Hemen ardından gelen karşılama mesajı bunu ezmesin: bir sonraki cevabın başına eklenir
+    srBildirim = 'Ekran okuyucunu algıladım, kendi sesimi kapattım. Okumaları ekran okuyucun yapacak. İstersen ayarlardan değiştirebilirsin.';
+    el.srLive.textContent = srBildirim;
+  } else if (!acik && el.srMode.checked && settings.srAuto) {
+    settings.srAuto = false;
+    el.srMode.checked = false; el.srMode.dispatchEvent(new Event('change'));
+    speaker.say('Ekran okuyucu kapandı. Artık okumaları ben yapacağım.', { remember: false });
+  }
+}
+if (typeof window.__ekranOkuyucuAcik === 'function') {
+  const durum = window.__ekranOkuyucuAcik();
+  if (durum !== null) ekranOkuyucuyaUy(durum);
+}
+window.addEventListener('ekranokuyucu', (e) => ekranOkuyucuyaUy(!!(e.detail && e.detail.on)));
 
 // Android uygulamasında dokunma beklemeden başla (görme engelli öğrenci başlangıç ekranını bulmak zorunda kalmasın)
 if (window.__androidApp) setTimeout(() => el.start.click(), 300);

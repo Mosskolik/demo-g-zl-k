@@ -14,6 +14,10 @@
   var A = window.MatematikAndroid;
   if (!A) return;
   window.__androidApp = true;
+  // TalkBack açık mı? (eski uygulama sürümlerinde bu yöntem yoksa null)
+  window.__ekranOkuyucuAcik = function () {
+    try { return typeof A.screenReaderOn === 'function' ? !!A.screenReaderOn() : null; } catch (e) { return null; }
+  };
 
   var seq = 0;
   var utterances = {}; // id → SpeechSynthesisUtterance taklidi
@@ -158,6 +162,7 @@
       if (ev.t === 'tts') onTts(ev);
       else if (ev.t === 'rec') onRec(ev);
       else if (ev.t === 'voices') { readInfo(); fire(synth, 'voiceschanged'); }
+      else if (ev.t === 'sr') { try { window.dispatchEvent(new CustomEvent('ekranokuyucu', { detail: { on: ev.on === '1' } })); } catch (e) { /* yoksay */ } }
     },
   };
 

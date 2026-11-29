@@ -25,7 +25,7 @@
          Görme engelli öğrenci butonları kullanmaz; her şey sesle yürür. -->
     <div class="stage">
       <p id="ttsWarn" class="tts-warn" role="alert" hidden></p>
-      <button id="captureArea" class="capture" aria-label="Ekranın her yeri. Fotoğraf çekmek için dokun. Ben konuşurken dokunursan susarım. Diğer her şeyi sesle söyleyebilirsin.">
+      <button id="captureArea" class="capture" aria-label="Fotoğraf çek" aria-describedby="captureHint">
         <video id="video" playsinline muted autoplay aria-hidden="true"></video>
         <span class="capture-label" aria-hidden="true">
           <span class="big">DOKUN</span>
@@ -34,6 +34,7 @@
         </span>
       </button>
       <!-- Kısa durum mesajları ekran okuyucuya bildirilir -->
+      <p id="captureHint" class="sr-only">Ekranın her yeri bu düğmedir. Ben konuşurken dokunursan susarım. Diğer her şeyi sesle söyleyebilirsin.</p>
       <p id="status" class="status" role="status" aria-live="polite">Hazır</p>
       <!-- Prototip için: kamera yerine galeriden görsel ekleme butonu (ekranın en altında) -->
       <label class="gallery-btn">
