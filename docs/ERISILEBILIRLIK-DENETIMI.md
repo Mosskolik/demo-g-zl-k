@@ -49,3 +49,14 @@ axe-core'un `color-contrast` kuralı tüm metinlerde geçti (≥ 4,5:1).
 
 ### Sınırlar
 Bu denetim otomatik tarama ve kod incelemesine dayanıyor. Gerçek TalkBack ve VoiceOver ile, tercihen görme engelli bir öğrenciyle yapılacak bir kullanıcı testi yerine geçmez.
+
+---
+
+## Düzeltmeler (29 Kasım 2026, uygulama sürümü 1.2)
+| # | Bulgu | Durum |
+|---|---|---|
+| 2 | TalkBack açıkken iki ses | ✅ Düzeltildi. Android uygulaması TalkBack'i (`AccessibilityManager.isTouchExplorationEnabled`) açılışta ve açılıp kapandıkça algılıyor. Açıksa ekran okuyucu modu kendiliğinden açılıyor; uygulama kendi sesini kapatıp "Ekran okuyucunu algıladım…" bildirimini ekran okuyucuya okutuyor. TalkBack kapanınca mod geri kapanıyor ve uygulama "Ekran okuyucu kapandı, artık okumaları ben yapacağım" diyor. Kullanıcı modu elle değiştirdiyse otomatik algılama buna dokunmuyor. Eski APK'larda (yöntem yoksa) hiçbir şey değişmiyor. |
+| 3 | Uzun dokunma alanı etiketi | ✅ Düzeltildi. Etiket "Fotoğraf çek"; ayrıntı `aria-describedby` ile ayrı okunuyor. |
+| 1 | Küçük onay kutuları | ✅ Düzeltildi. Kutular telefonda da 28×28 px; satırın tamamı 44 px+ dokunma alanı. |
+
+Doğrulama: TalkBack benzetimli 12 otomatik test, önceki Android uç durum testleri ve yeniden yapılan axe-core taraması (0 ihlal) geçti. Gerçek bir telefonda TalkBack ile denenmesi önerilir.
