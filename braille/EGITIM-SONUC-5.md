@@ -4,7 +4,7 @@
 
 ## Ne değişti
 - Eğitime ilk kez **gerçek kabartma Braille fotoğrafları** girdi:
-  - Angelina Braille Images Dataset: sadece veri setinin kendi **eğitim** listesi (books/train, handwritten/train), 191 fotoğraf. Kaynak deposunda lisans dosyası yok; izin isteği 22 Kasım'da gönderildi, henüz cevap yok. Takımın kararıyla kullanıldı; fotoğraflar Kaggle'da gizli tutuluyor, paylaşılmıyor. Yazar itiraz ederse bu veri çıkarılıp model yeniden eğitilecek.
+  - Angelina Braille Images Dataset: sadece veri setinin kendi **eğitim** listesi (books/train, handwritten/train), 191 fotoğraf. *(15 Aralık 2026 güncellemesi: veri setinin yazarı veriyi CC BY 4.0 lisansıyla yayımladı; kaynak gösterilerek ticari ya da ticari olmayan her kullanım serbest. Kaynakça: `braille/KAYNAKLAR.md`.)* Eğitim sırasında lisans henüz yoktu; izin isteği 22 Kasım'da gönderilmişti.
   - BrailleLens 1–8. sayfalar (iyi ve zayıf ışık, 16 fotoğraf), CC-BY-4.0.
 - Her turda örneklerin %30'u gerçek fotoğraf, %70'i sentetik Türkçe sayfa.
 - BrailleLens'te her hücre etiketli olmadığı için kayıp sadece etiketli bölgelerde hesaplandı.
@@ -28,7 +28,7 @@
 - Sentetik Türkçe sayfalarda hafif düşüş var. Gerçek fotoğraflara uyum, sentetik görünümden biraz uzaklaştırdı; asıl hedef gerçek fotoğraflar olduğu için kabul edilebilir.
 
 ## Karar ve sonraki adım
-- **Ana model: 5. model.** Model dosyası Kaggle not defterinin 6. sürüm çıktısında (`hucre_modeli.pt`, 3,7 MB). Angelina verisiyle eğitildiği için depoya konmadı.
+- **Ana model: 5. model.** Model dosyası Kaggle not defterinin 6. sürüm çıktısında (`hucre_modeli.pt`, 3,7 MB). Depoya konmadı (o tarihte Angelina lisansı bekleniyordu; 15 Aralık'tan beri CC BY 4.0).
 - **6. eğitim başlatıldı (05:11 TR):** 5. modelden devam, gerçek fotoğraf oranı %50, 12.000 sentetik sayfa, öğrenme hızı 5e-4. Gerekçe: en büyük kazanç gerçek fotoğraflardan geldi; payını artırmak mantıklı sonraki adım.
 
 ---
@@ -54,4 +54,4 @@
 - Kalan hataların çoğu **zor fotoğraflarda**: tam karşıdan, gölgesiz ışıkta çekilmiş, çok soluk sayfalar (en kötü sayfa %1) ve sayfanın tamamını uzaktan çeken, hücreleri çok küçük fotoğraflar. Bunlar için doğru çözüm uygulamada **fotoğraf rehberliği**: model emin değilse "ışığı yandan ver", "biraz yaklaş" demek.
 - Bundan sonraki büyük kazanç için gereken şey **gerçek Türkçe Braille fotoğrafları**.
 
-Model dosyaları: Kaggle not defteri `orbital-braille-hucre`, sürüm 7 çıktısı (6. model). Angelina verisiyle eğitildiği için depoya konmadı.
+Model dosyaları: Kaggle not defteri `orbital-braille-hucre`, sürüm 7 çıktısı (6. model). Henüz depoya konmadı. Angelina artık CC BY 4.0 olduğu için kaynak gösterilerek kullanılabilir; uygulamaya eklemek ayrı bir onayla yapılacak.
