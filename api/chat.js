@@ -169,7 +169,7 @@ const HINT_RULES = [
   new RegExp(`[${L}]+(?:arız|eriz|ırız|iriz|uruz|ürüz|arsak|ersek|ırsak|irsek|ursak|ürsek|arsan|ersen|ırsan|irsen|ursan|ürsen|abilirsin|ebilirsin|ursun|ürsün|ırsın|irsin)(?=$|[^${L}])`),
   word('bulunur|hesaplanır|çarpılır|toplanır|bölünür|çıkarılır|sadeleştir[a-zçğıöşü]*|genişlet[a-zçğıöşü]*|eşitle[a-zçğıöşü]*'),
   /yerine koy|yerine yaz|kullanarak|uygulayarak|ters işaret|katsayı|karesini al|karekökünü al|çarpanlarına ayırırken/,
-  word('önce|ilk olarak|ilk adım|birinci adım|ikinci adım|ardından|daha sonra|sonra'),
+  word('ilk adım|birinci adım|ikinci adım'),
   word('cevap|cevabı|cevabın|doğru şık|sonuç olarak|eşit olur'),
   /sonucu .* olur/,
   /(sonuç|sonucu|cevap|cevabı)[^.!?]* (olacak|çıkacak|çıkar|olur)(?=$|[^a-zçğıöşü])/, // cevabın biçimini ele verme
@@ -178,13 +178,22 @@ const HINT_RULES = [
 // Tanım cümlesi + işlem kelimesi = işlemin nasıl yapılacağını tarif ediyor
 const DEFINITION = /(demek|demektir|anlamına gel|anlamı|denir|ifade eder)/;
 const OPERATION = /(çarp|topla|toplam|böl|çıkar|fark|kuvvet|üs|kare|küp|kök)/;
+// Sıra sözcükleri ("önce", "sonra") çözüm adımı da olabilir, şekli sırayla betimlemek de.
+// Yer anlatan cümle (köşe, eksen, satır…) betimlemedir; içinde yapılacak bir iş ("bul", "topla", "açalım") varsa ipucudur.
+const SEQUENCE = word('önce|ilk olarak|ardından|daha sonra|sonra');
+// "alt", "sağ" gibi kısa kökler "altı", "sağlar" içinde de geçer → yer ekleriyle birlikte aranır
+const PLACE = new RegExp(`köşe|kenar|eksen|satır|sütun|nokta|çubuk|açı|işaret|dilim|daire|çizgi|yatay|dikey|şekl|şekil|grafik|tablo|` +
+  `(?:^|[^${L}])(?:sol|sağ|alt|üst|orta)(?:da|de|ta|te|daki|deki|taki|teki|dan|den|tan|ten|ında|ünde|unda)(?=$|[^${L}])`);
+const ACTION = word('(?:bul|hesapla|çarp|topla|böl|çıkar|ekle|kullan|uygula|dene|koy|eşitle|sadeleştir|aç|bak|yaz|düşün|hatırla)' +
+  '(?:|alım|elim|ın|in|un|ün|malısın|melisin|man|men|arak|erek)');
 
 export function stripHintSentences(text) {
   const sentences = String(text).replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).filter(Boolean);
   const kept = [], removed = [];
   for (const sentence of sentences) {
     const low = sentence.toLocaleLowerCase('tr');
-    const isHint = HINT_RULES.some((r) => r.test(low)) || (DEFINITION.test(low) && OPERATION.test(low));
+    const isHint = HINT_RULES.some((r) => r.test(low)) || (DEFINITION.test(low) && OPERATION.test(low)) ||
+      (SEQUENCE.test(low) && (!PLACE.test(low) || ACTION.test(low)));
     (isHint ? removed : kept).push(sentence);
   }
   // Sadece "Bu soruyu sana açıklayayım." kaldıysa açıklama yok say

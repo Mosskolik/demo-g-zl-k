@@ -69,7 +69,15 @@ const hintGood = ['Soruda bir dik üçgen var.', 'A köşesi sol altta, B köşe
   'Senden istenen: bu toplama işleminin sonucunu bulman.', 'Senden istenen: ifadenin çarpanlarına ayrılmış hâlinin hangi şıkta olduğu.',
   'Verilenler şunlar: torbada üç kırmızı ve beş mavi bilye var.', 'Senden istenen: karenin alanının kaç santimetrekare olduğu.',
   'Bu ifade üç parçadan oluşuyor.', 'Payında x artı bir, paydasında iki var.', 'Parantezin tamamının karesi alınmış.',
-  'Birinci parça: iki x artı üç.', 'Senden istenen: bir sayı; şıklardan birini seçeceksin.'];
+  'Birinci parça: iki x artı üç.', 'Senden istenen: bir sayı; şıklardan birini seçeceksin.',
+  // Şekil betimlemesinde sıra sözcükleri doğal: yer anlatan cümle silinmemeli (öğrenci köşeyi hiç duymuyordu)
+  'Sonra B köşesi sağ altta.', "Ardından C köşesi A'nın tam üstünde.", 'Daha sonra noktaları soldan sağa söylüyorum.',
+  'Sonra A B kenarının üzerinde on iki yazıyor.', 'Önce şeklin tamamını söylüyorum: beş kenarlı kapalı bir şekil.',
+  'Sonra dikey eksen var; sıfırdan yirmiye kadar.', 'Ardından tablonun ikinci satırı: kırmızı, beş.'];
+// Sıra sözcüğü + yapılacak iş = yol gösterme (yer sözcüğü olsa bile silinmeli)
+hintBad.push('Önce A köşesinden B köşesine olan uzunluğu bul.', 'Sonra tablodaki değerleri topla.',
+  'Ardından eksendeki değerlere bak.', 'Önce soldaki parantezi açalım.',
+  'Önce iki tarafa altı ekle.', 'Sonra sağdakini üste yaz.', 'Önce açıların toplamını düşün.');
 for (const b of hintBad) assert.equal(stripHintSentences(`Bu soruyu sana açıklayayım. ${b} Verilenler şunlar: bir ifade.`).removed.length, 1, `silinmeli: ${b}`);
 for (const g of hintGood) assert.equal(stripHintSentences(`Bu soruyu sana açıklayayım. ${g}`).removed.length, 0, `kalmalı: ${g}`);
 assert.equal(stripHintSentences('Bu soruyu sana açıklayayım. Pisagor ile bulursun.').kept, '', 'geriye sadece giriş kalırsa açıklama okunmaz');
