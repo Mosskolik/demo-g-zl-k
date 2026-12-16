@@ -134,7 +134,8 @@ for (const [id, parts, leakRe, wrong] of items) {
     const q = (page.sorular || []).find((s) => s && s.okunus && s.tam !== false) || (page.sorular || [])[0];
     if (!q) throw new Error('SORU_BULUNAMADI');
     const pageText = (page.ortakBilgi ? `Ortak bilgi: ${page.ortakBilgi}\n` : '') +
-      (q.unite ? `Ünite: ${q.unite}${q.konu ? ` (konu: ${q.konu})` : ''}\n` : '') + `Soru ${q.no}: ${q.metin}`;
+      (q.unite ? `Ünite: ${q.unite}${q.konu ? ` (konu: ${q.konu})` : ''}\n` : '') + `Soru ${q.no}: ${q.metin}` +
+      (q.okunus ? `\nÖğrenciye okunan hâli: ${q.okunus}` : ''); // public/js/app.js contextFor ile aynı
     await sleep(WAIT);
     const exp = await call({ mode: 'question', message: 'Bu soruyu bana açıkla.', pageText, history: [] });
     const heard = norm([page.ortakOkunus, q.okunus, exp.reply].filter(Boolean).join(' '));

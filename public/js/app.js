@@ -448,7 +448,9 @@ function contextFor(i) {
   const fixLine = fix ? `\nDÜZELTME (sayfa yanlış okunmuş; bunu esas al, şıkları değiştirme): ${fix}` : '';
   if (!q) return (p.metin || '') + fixLine;
   return (p.ortakBilgi ? `Ortak bilgi: ${p.ortakBilgi}\n` : '') +
-    (q.unite ? `Ünite: ${q.unite}${q.konu ? ` (konu: ${q.konu})` : ''}\n` : '') + `Soru ${q.no}: ${q.metin}` + fixLine;
+    (q.unite ? `Ünite: ${q.unite}${q.konu ? ` (konu: ${q.konu})` : ''}\n` : '') + `Soru ${q.no}: ${q.metin}` +
+    // Açıklayan model fotoğrafı görmez: şekil betimlemesi okunuştadır, onsuz şekli uyduruyordu
+    (q.okunus ? `\nÖğrenciye okunan hâli: ${q.okunus}` : '') + fixLine;
 }
 function currentContext() { return contextFor(state.qIndex); }
 
