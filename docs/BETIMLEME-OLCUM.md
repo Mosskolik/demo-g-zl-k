@@ -37,11 +37,11 @@ Okumaların 17'si yedek model `gemini-3.1-flash-lite` ile yapıldı. Ana modelin
 2. **Açıklamayı yapan model fotoğrafı görmüyor; uyduruyor ya da "şekil yok" diyor.**
    - Kareli üçgen sorusunda okuma koordinatları vermişti. Açıklama ise "Soruda şekil veya koordinat değerleri yazılı değil" dedi.
    - Yarım çember sorusunda okuma "B çapın sol ucunda" dedi. Açıklama "B, O'ya yakın bir yerde" diye yanlış bir yer uydurdu.
-3. **Türev ve integral gösterimi yanlış okunuyor.**
-   - f′(x) "f üssü x" diye okundu; bu, f'nin x'inci kuvveti gibi duyulur.
+3. **Türev ve integral gösterimi belirsiz ya da bozuk okunuyor.**
+   - f′(x) "f üssü x" diye okundu. Sınıfta A′ için "A üssü" denebiliyor. Ama MEB "üssü" kelimesini kuvvet için kullanıyor ve aynı sette a^x de "a üssü x" diye okundu. Dinleyen öğrenci ikisini ayıramaz.
    - f″ "f çift üssü" diye okundu.
    - İntegral sınırları birbirine yapıştı: "eksi üçon beşe".
-   - Okuma kurallarında türev, integral ve limit gösterimi yok.
+   - Okuma kurallarında türev, integral ve limit gösterimi yok. Hangi okunuşun kullanılacağı ("f türev x" gibi) öğretmenlere sorulmalı.
 4. **Aynı bilgi iki kez söyleniyor.** Şekil önce okunuşta, sonra açıklamada baştan anlatılıyor. Öğrenci ortalama 208 kelime dinliyor.
 5. **Şekilli şıklar belirsiz anlatılıyor.** Sütun grafiği sorusunda daire grafiği şıkları "L dilimi ile M dilimi arasında altmış derecelik açı" diye anlatıldı; hangi dilimin kaç derece olduğu net değil.
 

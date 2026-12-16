@@ -64,7 +64,7 @@ const SET = [
     [['integral sınırları birbirine yapışık', /üçon/]]],
   ['turev-grafik', [['türev grafiği', /türev/], ['-7/2', w('ikide yedi|yedi bölü iki')], ['-2', w('eksi iki')], ['-1', w('eksi bir')], ['1', w('bir')],
     ['3', w('üç')], ['4', w('dört')], ['6', w('altı')]], null,
-    [["f'(x) 'f üssü x' okundu (f'nin x'inci kuvveti gibi)", w('f üssü x')], ["f'' 'çift üssü' okundu", /çift üssü/]]],
+    [["f'(x) 'f üssü x' okundu (a üssü x gibi kuvvetle karışır)", w('f üssü x')], ["f'' 'çift üssü' okundu", /çift üssü/]]],
   ['ustel-dogru', [['grafik', /grafik|eğri/], ['f(x) = a üssü x', /a üssü x/], ['d doğrusu', /doğru/], ['doğru y=4 kesişimi', w('dört')],
     ['doğru x=2 kesişimi', w('iki')], ['eğri y=1 kesişimi', w('bir')], ['A kesişim noktası', /kesiş/], ['istenen a', /(?:^|[^a-zçğıöşü])a(?: kaç|'?n[ıi]n)/]], null],
   ['sutun-grafik', [['sütun grafiği', /sütun/], ['makineler', /makine/], ['K = 6', w('altı')], ['L = 4', w('dört')], ['M = 8', w('sekiz')],
